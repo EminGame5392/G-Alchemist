@@ -1,0 +1,15 @@
+name: G-AlchemistTestEconomy
+version: '${version}'
+main: xyz.gortex.gmcplugins.alchemist.testeconomy.TestEconomyPlugin
+api-version: '1.16'
+description: Экономика и диагностика G-Alchemist для тестового стенда, не для production
+author: gortex
+depend: [Vault, G-Alchemist]
+commands:
+  testeco:
+    description: Баланс, сбои экономики и сверка зелий стенда
+    usage: /testeco set|get <player> [amount] | fault <withdraw|deposit|drain-xp|reset> [on|off] | potions
+    permission: galchemist.testeco
+permissions:
+  galchemist.testeco:
+    default: op

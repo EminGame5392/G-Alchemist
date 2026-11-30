@@ -1,0 +1,11 @@
+# gortex | https://g-world.fun
+schema-version: 1
+mode: native
+deluxemenus-id: alchemist
+title: 'Алхимик'
+first-slot: 2
+second-slot: 4
+mix-slot: 6
+mix-material: minecraft:brewing_stand
+fill-material: minecraft:black_stained_glass_pane
+mix-text: 'Смешать'

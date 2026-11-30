@@ -1,0 +1,26 @@
+name: G-Alchemist
+version: '${version}'
+main: xyz.gortex.gmcplugins.alchemist.paper.GAlchemistPlugin
+api-version: '1.16'
+description: Смешивание двух зелий в одно по настраиваемым правилам
+author: gortex
+website: https://gortex.xyz/gmcplugins
+depend: [G-Core]
+softdepend: [Vault, DeluxeMenus]
+permissions:
+  galchemist.use:
+    description: Открыть меню /alchemist
+    default: true
+  galchemist.reload:
+    description: Перезагрузить настройки /alchemist reload
+    default: op
+  galchemist.bypass.cost:
+    description: Смешивать без оплаты
+    default: op
+  galchemist.admin:
+    description: Все права G-Alchemist
+    default: op
+    children:
+      galchemist.use: true
+      galchemist.reload: true
+      galchemist.bypass.cost: true

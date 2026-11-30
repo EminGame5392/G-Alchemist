@@ -1,0 +1,43 @@
+# G-Alchemist — настройки смешивания зелий.
+# Файл: plugins/G-Core/configs/galchemist/settings.yml. Применение: /alchemist reload.
+# Описание ключей: docs/public/configuration.md.
+schema-version: 1
+
+# Профиль слияния совпадающих эффектов: classic, max или sum-duration.
+merge-profile: max
+# Можно ли смешивать уже смешанное зелье. Пределы ниже действуют и для повтора.
+allow-remix: false
+# Разрешённые формы. Смешиваются только зелья одной формы.
+forms: [potion, splash_potion, lingering_potion]
+
+limits:
+  # Наибольший уровень эффекта: 0 — I, 1 — II. Больший уровень урезается.
+  max-amplifier: 1
+  # Наибольшая длительность эффекта (s, m, h). Большая урезается.
+  max-duration: 8m
+  # Наибольшее число эффектов результата. Больше — отказ.
+  max-effects: 6
+
+# Эффекты, зелья с которыми смешивать нельзя.
+blocked-effects: [minecraft:instant_damage, minecraft:poison]
+# Пары эффектов, которые нельзя объединить, например [minecraft:speed, minecraft:slowness].
+incompatible: []
+
+cost:
+  # Источники цены: free, experience, items, vault. free нельзя совмещать с другими.
+  # Цена каждого источника: base + per-effect × число эффектов результата.
+  sources: [experience]
+  experience:
+    # levels — уровни опыта, points — очки опыта.
+    unit: levels
+    base: 3
+    per-effect: 0
+  # Пример цены предметами (нужен источник items):
+  # items:
+  #   - material: minecraft:glowstone_dust
+  #     base: 1
+  #     per-effect: 0
+  # Пример цены через Vault (нужен источник vault и плагин экономики):
+  # vault:
+  #   base: 100
+  #   per-effect: 25

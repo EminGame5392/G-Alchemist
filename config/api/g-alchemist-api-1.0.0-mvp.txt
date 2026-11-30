@@ -1,0 +1,108 @@
+# Copyright (c) 2026 gortex — https://gortex.xyz — https://gortex.xyz/gmcplugins
+# SPDX-License-Identifier: GPL-3.0-only
+
+CLASS xyz.gortex.gmcplugins.alchemist.api.MixFailReason
+public final class xyz.gortex.gmcplugins.alchemist.api.MixFailReason extends java.lang.Enum<xyz.gortex.gmcplugins.alchemist.api.MixFailReason> {
+public static final xyz.gortex.gmcplugins.alchemist.api.MixFailReason FORM_NOT_ALLOWED;
+descriptor: Lxyz/gortex/gmcplugins/alchemist/api/MixFailReason;
+public static final xyz.gortex.gmcplugins.alchemist.api.MixFailReason FORM_MISMATCH;
+descriptor: Lxyz/gortex/gmcplugins/alchemist/api/MixFailReason;
+public static final xyz.gortex.gmcplugins.alchemist.api.MixFailReason ALREADY_MIXED;
+descriptor: Lxyz/gortex/gmcplugins/alchemist/api/MixFailReason;
+public static final xyz.gortex.gmcplugins.alchemist.api.MixFailReason NO_EFFECTS;
+descriptor: Lxyz/gortex/gmcplugins/alchemist/api/MixFailReason;
+public static final xyz.gortex.gmcplugins.alchemist.api.MixFailReason BLOCKED_EFFECT;
+descriptor: Lxyz/gortex/gmcplugins/alchemist/api/MixFailReason;
+public static final xyz.gortex.gmcplugins.alchemist.api.MixFailReason INCOMPATIBLE_EFFECTS;
+descriptor: Lxyz/gortex/gmcplugins/alchemist/api/MixFailReason;
+public static final xyz.gortex.gmcplugins.alchemist.api.MixFailReason TOO_MANY_EFFECTS;
+descriptor: Lxyz/gortex/gmcplugins/alchemist/api/MixFailReason;
+public static final xyz.gortex.gmcplugins.alchemist.api.MixFailReason INPUT_CHANGED;
+descriptor: Lxyz/gortex/gmcplugins/alchemist/api/MixFailReason;
+public static final xyz.gortex.gmcplugins.alchemist.api.MixFailReason NO_SPACE;
+descriptor: Lxyz/gortex/gmcplugins/alchemist/api/MixFailReason;
+public static final xyz.gortex.gmcplugins.alchemist.api.MixFailReason CANNOT_PAY;
+descriptor: Lxyz/gortex/gmcplugins/alchemist/api/MixFailReason;
+public static final xyz.gortex.gmcplugins.alchemist.api.MixFailReason PAYMENT_FAILED;
+descriptor: Lxyz/gortex/gmcplugins/alchemist/api/MixFailReason;
+public static final xyz.gortex.gmcplugins.alchemist.api.MixFailReason ECONOMY_UNAVAILABLE;
+descriptor: Lxyz/gortex/gmcplugins/alchemist/api/MixFailReason;
+public static final xyz.gortex.gmcplugins.alchemist.api.MixFailReason CANCELLED;
+descriptor: Lxyz/gortex/gmcplugins/alchemist/api/MixFailReason;
+public static final xyz.gortex.gmcplugins.alchemist.api.MixFailReason INTERNAL_ERROR;
+descriptor: Lxyz/gortex/gmcplugins/alchemist/api/MixFailReason;
+public static xyz.gortex.gmcplugins.alchemist.api.MixFailReason[] values();
+descriptor: ()[Lxyz/gortex/gmcplugins/alchemist/api/MixFailReason;
+public static xyz.gortex.gmcplugins.alchemist.api.MixFailReason valueOf(java.lang.String);
+descriptor: (Ljava/lang/String;)Lxyz/gortex/gmcplugins/alchemist/api/MixFailReason;
+}
+CLASS xyz.gortex.gmcplugins.alchemist.api.MixPrice
+public final class xyz.gortex.gmcplugins.alchemist.api.MixPrice {
+public static final xyz.gortex.gmcplugins.alchemist.api.MixPrice FREE;
+descriptor: Lxyz/gortex/gmcplugins/alchemist/api/MixPrice;
+public static xyz.gortex.gmcplugins.alchemist.api.MixPrice of(int, int, java.util.Map<org.bukkit.Material, java.lang.Integer>, java.math.BigDecimal);
+descriptor: (IILjava/util/Map;Ljava/math/BigDecimal;)Lxyz/gortex/gmcplugins/alchemist/api/MixPrice;
+public int getExperienceLevels();
+descriptor: ()I
+public int getExperiencePoints();
+descriptor: ()I
+public java.util.Map<org.bukkit.Material, java.lang.Integer> getItems();
+descriptor: ()Ljava/util/Map;
+public java.math.BigDecimal getMoney();
+descriptor: ()Ljava/math/BigDecimal;
+public boolean isFree();
+descriptor: ()Z
+public boolean equals(java.lang.Object);
+descriptor: (Ljava/lang/Object;)Z
+public int hashCode();
+descriptor: ()I
+public java.lang.String toString();
+descriptor: ()Ljava/lang/String;
+}
+CLASS xyz.gortex.gmcplugins.alchemist.api.event.AlchemistMixFailEvent
+public final class xyz.gortex.gmcplugins.alchemist.api.event.AlchemistMixFailEvent extends org.bukkit.event.player.PlayerEvent {
+public xyz.gortex.gmcplugins.alchemist.api.event.AlchemistMixFailEvent(org.bukkit.entity.Player, xyz.gortex.gmcplugins.alchemist.api.MixFailReason);
+descriptor: (Lorg/bukkit/entity/Player;Lxyz/gortex/gmcplugins/alchemist/api/MixFailReason;)V
+public xyz.gortex.gmcplugins.alchemist.api.MixFailReason getReason();
+descriptor: ()Lxyz/gortex/gmcplugins/alchemist/api/MixFailReason;
+public org.bukkit.event.HandlerList getHandlers();
+descriptor: ()Lorg/bukkit/event/HandlerList;
+public static org.bukkit.event.HandlerList getHandlerList();
+descriptor: ()Lorg/bukkit/event/HandlerList;
+}
+CLASS xyz.gortex.gmcplugins.alchemist.api.event.AlchemistMixPrepareEvent
+public final class xyz.gortex.gmcplugins.alchemist.api.event.AlchemistMixPrepareEvent extends org.bukkit.event.player.PlayerEvent implements org.bukkit.event.Cancellable {
+public xyz.gortex.gmcplugins.alchemist.api.event.AlchemistMixPrepareEvent(org.bukkit.entity.Player, org.bukkit.inventory.ItemStack, org.bukkit.inventory.ItemStack, org.bukkit.inventory.ItemStack, xyz.gortex.gmcplugins.alchemist.api.MixPrice);
+descriptor: (Lorg/bukkit/entity/Player;Lorg/bukkit/inventory/ItemStack;Lorg/bukkit/inventory/ItemStack;Lorg/bukkit/inventory/ItemStack;Lxyz/gortex/gmcplugins/alchemist/api/MixPrice;)V
+public org.bukkit.inventory.ItemStack getFirstInput();
+descriptor: ()Lorg/bukkit/inventory/ItemStack;
+public org.bukkit.inventory.ItemStack getSecondInput();
+descriptor: ()Lorg/bukkit/inventory/ItemStack;
+public org.bukkit.inventory.ItemStack getResult();
+descriptor: ()Lorg/bukkit/inventory/ItemStack;
+public xyz.gortex.gmcplugins.alchemist.api.MixPrice getPrice();
+descriptor: ()Lxyz/gortex/gmcplugins/alchemist/api/MixPrice;
+public void setPrice(xyz.gortex.gmcplugins.alchemist.api.MixPrice);
+descriptor: (Lxyz/gortex/gmcplugins/alchemist/api/MixPrice;)V
+public boolean isCancelled();
+descriptor: ()Z
+public void setCancelled(boolean);
+descriptor: (Z)V
+public org.bukkit.event.HandlerList getHandlers();
+descriptor: ()Lorg/bukkit/event/HandlerList;
+public static org.bukkit.event.HandlerList getHandlerList();
+descriptor: ()Lorg/bukkit/event/HandlerList;
+}
+CLASS xyz.gortex.gmcplugins.alchemist.api.event.AlchemistMixSuccessEvent
+public final class xyz.gortex.gmcplugins.alchemist.api.event.AlchemistMixSuccessEvent extends org.bukkit.event.player.PlayerEvent {
+public xyz.gortex.gmcplugins.alchemist.api.event.AlchemistMixSuccessEvent(org.bukkit.entity.Player, org.bukkit.inventory.ItemStack, xyz.gortex.gmcplugins.alchemist.api.MixPrice);
+descriptor: (Lorg/bukkit/entity/Player;Lorg/bukkit/inventory/ItemStack;Lxyz/gortex/gmcplugins/alchemist/api/MixPrice;)V
+public org.bukkit.inventory.ItemStack getResult();
+descriptor: ()Lorg/bukkit/inventory/ItemStack;
+public xyz.gortex.gmcplugins.alchemist.api.MixPrice getCharged();
+descriptor: ()Lxyz/gortex/gmcplugins/alchemist/api/MixPrice;
+public org.bukkit.event.HandlerList getHandlers();
+descriptor: ()Lorg/bukkit/event/HandlerList;
+public static org.bukkit.event.HandlerList getHandlerList();
+descriptor: ()Lorg/bukkit/event/HandlerList;
+}
