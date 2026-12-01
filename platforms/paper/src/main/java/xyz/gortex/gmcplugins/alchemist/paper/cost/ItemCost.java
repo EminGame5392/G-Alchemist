@@ -59,15 +59,24 @@ final class ItemCost implements CostSource {
                 if (take == item.getAmount()) {
                     inventory.setItem(slot, null);
                 } else {
-                    item.setAmount(item.getAmount() - take);
-                    inventory.setItem(slot, item);
+                    ItemStack remainder = item.clone();
+                    remainder.setAmount(item.getAmount() - take);
+                    inventory.setItem(slot, remainder);
                 }
                 removed.add(new int[] {slot, take});
                 removedTypes.add(entry.getKey());
                 left -= take;
             }
+            if (left > 0) {
+                return false;
+            }
         }
         return true;
+    }
+
+    @Override
+    public boolean hasPartialCharge() {
+        return !removed.isEmpty();
     }
 
     @Override
@@ -78,14 +87,19 @@ final class ItemCost implements CostSource {
             int slot = removed.get(i)[0];
             int amount = removed.get(i)[1];
             Material type = removedTypes.get(i);
-            ItemStack item = inventory.getItem(slot);
-            if (item == null || item.getType() == Material.AIR) {
-                inventory.setItem(slot, new ItemStack(type, amount));
-            } else if (plain(item, type) && item.getAmount() + amount <= item.getMaxStackSize()) {
-                item.setAmount(item.getAmount() + amount);
-                inventory.setItem(slot, item);
-            } else {
-                complete &= inventory.addItem(new ItemStack(type, amount)).isEmpty();
+            try {
+                ItemStack item = inventory.getItem(slot);
+                if (item == null || item.getType() == Material.AIR) {
+                    inventory.setItem(slot, new ItemStack(type, amount));
+                } else if (plain(item, type) && item.getAmount() + amount <= item.getMaxStackSize()) {
+                    ItemStack merged = item.clone();
+                    merged.setAmount(item.getAmount() + amount);
+                    inventory.setItem(slot, merged);
+                } else {
+                    complete &= inventory.addItem(new ItemStack(type, amount)).isEmpty();
+                }
+            } catch (RuntimeException failed) {
+                complete = false;
             }
         }
         removed.clear();

@@ -71,6 +71,9 @@ public final class Payment {
                 ok = false;
             }
             if (!ok) {
+                if (source.hasPartialCharge()) {
+                    charged.add(source);
+                }
                 return Optional.of(MixFailReason.PAYMENT_FAILED);
             }
             charged.add(source);

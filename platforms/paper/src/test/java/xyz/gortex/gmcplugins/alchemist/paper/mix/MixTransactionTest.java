@@ -341,6 +341,19 @@ class MixTransactionTest {
     }
 
     @Test
+    void failureRestoringOneSlotStillRestoresTheOtherAndRefundsPayment() {
+        MixSelection first = put(0, base("SPEED"), 1);
+        MixSelection second = put(1, base("STRENGTH"), 1);
+        ItemStack unaffected = player.inventory.slots[1];
+        player.inventory.failOnSetItem = 3;
+        player.inventory.failOnExtraSetItem = 4;
+        assertFailed(mix(first, second, context(THREE_LEVELS)), MixFailReason.INTERNAL_ERROR);
+        assertSame(unaffected, player.inventory.slots[1]);
+        assertEquals(10, player.level);
+        assertTrue(logs.stream().anyMatch(record -> record.getMessage().contains("восстановить слот 0")));
+    }
+
+    @Test
     void failureWithStackClearsExtraTargetSlot() {
         MixSelection first = put(0, base("SPEED"), 2);
         MixSelection second = put(1, base("STRENGTH"), 2);

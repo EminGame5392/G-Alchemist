@@ -7,13 +7,18 @@ import org.bukkit.entity.Player;
 
 /**
  * Один источник оплаты. Все методы вызываются в главном потоке в пределах одной операции.
- * {@link #refund} вызывается только после успешного {@link #charge} того же экземпляра.
+ * {@link #refund} вызывается после успешного списания или подтверждённого
+ * частичного списания того же экземпляра.
  */
 public interface CostSource {
     boolean canPay(Player player);
 
-    /** @return {@code false}, если источник отказал; тогда ничего не списано */
+    /** @return {@code false}, если источник не смог списать всю стоимость */
     boolean charge(Player player);
+
+    default boolean hasPartialCharge() {
+        return false;
+    }
 
     /** @return {@code false}, если вернуть списанное не удалось */
     boolean refund(Player player);

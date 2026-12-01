@@ -173,6 +173,7 @@ public final class Fakes {
         public final ItemStack[] slots = new ItemStack[41];
         /** Номер вызова {@code setItem}, на котором бросить исключение; 0 — никогда. */
         public int failOnSetItem;
+        public int failOnExtraSetItem;
         private int setItemCalls;
         public final PlayerInventory proxy = (PlayerInventory) Proxy.newProxyInstance(
                 Fakes.class.getClassLoader(), new Class<?>[] {PlayerInventory.class}, (p, method, args) -> {
@@ -181,7 +182,7 @@ public final class Fakes {
                             return slots[(Integer) args[0]];
                         case "setItem":
                             setItemCalls++;
-                            if (setItemCalls == failOnSetItem) {
+                            if (setItemCalls == failOnSetItem || setItemCalls == failOnExtraSetItem) {
                                 throw new IllegalStateException("injected setItem failure");
                             }
                             slots[(Integer) args[0]] = (ItemStack) args[1];

@@ -117,25 +117,40 @@ public final class MixTransaction {
         if (target < 0) {
             return fail(MixFailReason.NO_SPACE);
         }
-        Payment.Plan plan = Payment.plan(price, context.money);
-        if (plan.failure().isPresent()) {
-            return fail(plan.failure().get());
-        }
-        Payment payment = plan.payment().get();
-        if (!payment.canPay(player)) {
-            return fail(MixFailReason.CANNOT_PAY);
+        Payment payment;
+        try {
+            Payment.Plan plan = Payment.plan(price, context.money);
+            if (plan.failure().isPresent()) {
+                return fail(plan.failure().get());
+            }
+            payment = plan.payment().get();
+            if (!payment.canPay(player)) {
+                return fail(MixFailReason.CANNOT_PAY);
+            }
+        } catch (RuntimeException failure) {
+            context.logger.log(Level.WARNING, "G-Alchemist: проверка оплаты недоступна", failure);
+            return fail(MixFailReason.PAYMENT_FAILED);
         }
         Optional<MixFailReason> charge = payment.charge(player);
         if (charge.isPresent()) {
             refund(payment);
             return fail(charge.get());
         }
-        firstItem = inputs.getItem(first.slot());
-        secondItem = inputs.getItem(second.slot());
-        ItemStack targetItem = inventory.getItem(target);
         boolean consumesTarget = inputs == inventory && (target == first.slot() || target == second.slot());
-        if (!active.getAsBoolean() || !unchanged(firstItem, first) || !unchanged(secondItem, second)
-                || (!consumesTarget && targetItem != null && !targetItem.getType().isAir())) {
+        ItemStack targetItem;
+        boolean stillValid;
+        try {
+            firstItem = inputs.getItem(first.slot());
+            secondItem = inputs.getItem(second.slot());
+            targetItem = inventory.getItem(target);
+            stillValid = active.getAsBoolean() && unchanged(firstItem, first) && unchanged(secondItem, second)
+                    && (consumesTarget || targetItem == null || targetItem.getType().isAir());
+        } catch (RuntimeException failure) {
+            refund(payment);
+            context.logger.log(Level.SEVERE, "G-Alchemist: не удалось перепроверить инвентарь", failure);
+            return fail(MixFailReason.INTERNAL_ERROR);
+        }
+        if (!stillValid) {
             refund(payment);
             return fail(MixFailReason.INPUT_CHANGED);
         }
@@ -148,11 +163,11 @@ public final class MixTransaction {
         } catch (RuntimeException failure) {
             context.logger.log(Level.SEVERE, "G-Alchemist: mixing failed after payment, rolling back for "
                     + player.getName(), failure);
+            if (!consumesTarget) {
+                restore(inventory, target, targetItem, targetItem == null ? 0 : targetItem.getAmount());
+            }
             restore(inputs, first.slot(), firstItem, firstAmount);
             restore(inputs, second.slot(), secondItem, secondAmount);
-            if (inputs != inventory || (target != first.slot() && target != second.slot())) {
-                inventory.setItem(target, null);
-            }
             refund(payment);
             return fail(MixFailReason.INTERNAL_ERROR);
         }
@@ -200,9 +215,16 @@ public final class MixTransaction {
         }
     }
 
-    private static void restore(Inventory inventory, int slot, ItemStack item, int amount) {
-        item.setAmount(amount);
-        inventory.setItem(slot, item);
+    private void restore(Inventory inventory, int slot, ItemStack item, int amount) {
+        try {
+            if (item != null) {
+                item.setAmount(amount);
+            }
+            inventory.setItem(slot, item);
+        } catch (RuntimeException failure) {
+            context.logger.log(Level.SEVERE, "G-Alchemist: не удалось восстановить слот " + slot
+                    + " для " + player.getUniqueId() + ". Нужна ручная сверка.", failure);
+        }
     }
 
     private MixResult fail(MixFailReason reason) {

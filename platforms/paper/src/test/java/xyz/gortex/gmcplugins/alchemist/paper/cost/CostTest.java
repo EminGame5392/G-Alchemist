@@ -113,6 +113,23 @@ class CostTest {
     }
 
     @Test
+    void partialItemChargeIsRefundedWhenTheNextSlotFails() {
+        Fakes.FakePlayer player = new Fakes.FakePlayer();
+        ItemStack[] slots = player.inventory.slots;
+        slots[0] = Fakes.plain(Material.REDSTONE, 2);
+        slots[1] = Fakes.plain(Material.REDSTONE, 4);
+        player.level = 8;
+        player.inventory.failOnSetItem = 2;
+        MixPrice price = MixPrice.of(3, 0, Collections.singletonMap(Material.REDSTONE, 4), BigDecimal.ZERO);
+        Payment payment = Payment.plan(price, null).payment().get();
+        assertEquals(MixFailReason.PAYMENT_FAILED, payment.charge(player.proxy).get());
+        assertEquals(4, slots[1].getAmount());
+        assertTrue(payment.refund(player.proxy).isEmpty());
+        assertEquals(2, slots[0].getAmount());
+        assertEquals(8, player.level);
+    }
+
+    @Test
     void itemRefundFallsBackToFreeSlot() {
         Fakes.FakePlayer player = new Fakes.FakePlayer();
         ItemStack[] slots = player.inventory.slots;
