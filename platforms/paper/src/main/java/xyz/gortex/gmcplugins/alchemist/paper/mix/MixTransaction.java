@@ -107,7 +107,7 @@ public final class MixTransaction {
             return fail(MixFailReason.CANCELLED);
         }
         price = prepare.getPrice();
-        if (!confirmPrice.apply(price)) {
+        if (!confirmPrice.apply(price) || !active.getAsBoolean()) {
             return fail(MixFailReason.CANCELLED);
         }
         if (!unchanged(inputs.getItem(first.slot()), first) || !unchanged(inputs.getItem(second.slot()), second)) {
@@ -130,6 +130,16 @@ public final class MixTransaction {
         } catch (RuntimeException failure) {
             context.logger.log(Level.WARNING, "G-Alchemist: проверка оплаты недоступна", failure);
             return fail(MixFailReason.PAYMENT_FAILED);
+        }
+        if (!active.getAsBoolean()) {
+            return fail(MixFailReason.CANCELLED);
+        }
+        if (!unchanged(inputs.getItem(first.slot()), first) || !unchanged(inputs.getItem(second.slot()), second)) {
+            return fail(MixFailReason.INPUT_CHANGED);
+        }
+        target = targetSlot(inventory);
+        if (target < 0) {
+            return fail(MixFailReason.NO_SPACE);
         }
         Optional<MixFailReason> charge = payment.charge(player);
         if (charge.isPresent()) {

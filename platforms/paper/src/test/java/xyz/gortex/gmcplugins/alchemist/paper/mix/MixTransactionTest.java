@@ -14,6 +14,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.logging.Handler;
@@ -292,6 +293,44 @@ class MixTransactionTest {
     }
 
     @Test
+    void quoteCallbackClosingMenuStopsBeforeEconomyCheck() {
+        MixSelection first = put(0, base("SPEED"), 1);
+        MixSelection second = put(1, base("STRENGTH"), 1);
+        AtomicBoolean active = new AtomicBoolean(true);
+        Money money = new Money();
+        PriceFormula price = PriceFormula.of(null, null, Collections.<Material, CostFormula>emptyMap(),
+                CostFormula.money(BigDecimal.ONE, BigDecimal.ZERO));
+        MixTransaction.Context context = context(price, false, money, event -> { });
+
+        MixResult result = new MixTransaction(player.proxy, first, second, context, player.inventory.proxy,
+                active::get, quote -> {
+                    active.set(false);
+                    return true;
+                }).execute();
+
+        assertFailed(result, MixFailReason.CANCELLED);
+        assertEquals(0, money.checks);
+        assertEquals(0, money.withdrawals);
+        assertEquals(base("SPEED"), ITEMS.read(player.inventory.slots[0]).get());
+    }
+
+    @Test
+    void economyCheckChangingInputStopsBeforeAnyWithdrawal() {
+        MixSelection first = put(0, base("SPEED"), 1);
+        MixSelection second = put(1, base("STRENGTH"), 1);
+        Money money = new Money();
+        money.afterCheck = () -> player.inventory.slots[0] = ITEMS.write(base("WATER"));
+        PriceFormula price = PriceFormula.of(CostFormula.whole(2, 0), null,
+                Collections.<Material, CostFormula>emptyMap(), CostFormula.money(BigDecimal.ONE, BigDecimal.ZERO));
+
+        assertFailed(mix(first, second, context(price, false, money, event -> { })), MixFailReason.INPUT_CHANGED);
+        assertEquals(1, money.checks);
+        assertEquals(0, money.withdrawals);
+        assertEquals(10, player.level);
+        assertEquals(base("WATER"), ITEMS.read(player.inventory.slots[0]).get());
+    }
+
+    @Test
     void moneyWithoutEconomyIsUnavailable() {
         MixSelection first = put(0, base("SPEED"), 1);
         MixSelection second = put(1, base("STRENGTH"), 1);
@@ -411,6 +450,9 @@ class MixTransactionTest {
         BigDecimal balance = new BigDecimal("50");
         boolean failWithdraw;
         boolean failDeposit;
+        int checks;
+        int withdrawals;
+        Runnable afterCheck = () -> { };
 
         @Override
         public boolean available() {
@@ -419,11 +461,14 @@ class MixTransactionTest {
 
         @Override
         public boolean has(org.bukkit.entity.Player player, BigDecimal amount) {
+            checks++;
+            afterCheck.run();
             return balance.compareTo(amount) >= 0;
         }
 
         @Override
         public boolean withdraw(org.bukkit.entity.Player player, BigDecimal amount) {
+            withdrawals++;
             if (failWithdraw) {
                 return false;
             }
